@@ -1,0 +1,45 @@
+# ==============================================================================
+# Archivo .gitignore global del proyecto (Backend Django + Frontend React)
+# ==============================================================================
+
+# Variables de entorno sensibles (NUNCA subir credenciales reales al repositorio)
+.env
+.env.local
+.env.*.local
+
+# Entornos virtuales de Python
+env/
+venv/
+.venv/
+ENV/
+
+# Caché y compilados de Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+
+# Base de datos local SQLite (si se usa en pruebas)
+db.sqlite3
+db.sqlite3-journal
+
+# Archivos estáticos recolectados y media en Django
+/backend/staticfiles/
+/backend/media/
+
+# Logs y archivos temporales
+*.log
+local_settings.py
+
+# Dependencias y build del Frontend (Node / Vite)
+/frontend/node_modules/
+/frontend/dist/
+/frontend/dist-ssr/
+
+# Editores e IDEs
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

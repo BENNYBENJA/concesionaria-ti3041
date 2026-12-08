@@ -1,0 +1,52 @@
+# ==============================================================================
+# Orquestación local con Docker Compose: PostgreSQL 15 + Backend Django/Gunicorn
+# ==============================================================================
+
+services:
+  # Servicio de base de datos relacional PostgreSQL con volumen persistente
+  db:
+    image: postgres:15-alpine
+    container_name: concesionaria_postgres
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Mapea las variables de .env a las variables esperadas por la imagen oficial de Postgres
+      POSTGRES_DB: ${DB_NAME:-concesionaria_db}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres_seguro_2026}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-concesionaria_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Servicio web Django + DRF ejecutado con Gunicorn
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: concesionaria_backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Garantiza que dentro de la red Docker el host de la base de datos sea 'db'
+      DB_HOST: db
+      DB_PORT: 5432
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             gunicorn core.wsgi:application --bind 0.0.0.0:8000 --workers 3"
+
+volumes:
+  postgres_data:
+    driver: local

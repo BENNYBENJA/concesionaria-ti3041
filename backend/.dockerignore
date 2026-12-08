@@ -1,0 +1,13 @@
+# Excluye secretos locales y archivos temporales de la imagen Docker
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+*.pyo
+venv/
+env/
+.venv/
+db.sqlite3
+staticfiles/
+*.log
